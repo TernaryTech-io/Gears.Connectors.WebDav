@@ -2,8 +2,8 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- The Gears packages local builds use. The pipelines use the latest ones (eng/publish.sh). -->
-    <GearsCoreVersion>0.2.1</GearsCoreVersion>
-    <GearsTestingVersion>0.3.2-feature-connector-tests.1</GearsTestingVersion>
+    <GearsCoreVersion>0.2.3</GearsCoreVersion>
+    <GearsTestingVersion>0.3.3</GearsTestingVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Gears.Core" Version="$(GearsCoreVersion)" />
