@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- The Gears.Core package local builds use. The pipelines use the latest one (eng/publish.sh). -->
+    <GearsCoreVersion>0.1.1-feature-publish-pipeline.2</GearsCoreVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Gears.Core" Version="$(GearsCoreVersion)" />
+  </ItemGroup>
+</Project>
