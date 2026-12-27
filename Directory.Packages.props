@@ -1,10 +1,18 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- The Gears.Core package local builds use. The pipelines use the latest one (eng/publish.sh). -->
-    <GearsCoreVersion>0.1.1-feature-publish-pipeline.2</GearsCoreVersion>
+    <!-- The Gears packages local builds use. The pipelines use the latest ones (eng/publish.sh). -->
+    <GearsCoreVersion>0.2.1</GearsCoreVersion>
+    <GearsTestingVersion>0.3.2-feature-connector-tests.1</GearsTestingVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Gears.Core" Version="$(GearsCoreVersion)" />
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="Gears.Testing" Version="$(GearsTestingVersion)" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="Testcontainers" Version="4.17.0" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds, packs and publishes this connector. Run by the workflows. Every connector's repository has the same copy.
+# Builds, tests, packs and publishes this connector. Run by the workflows. Every connector's repository has the same copy.
 #
 #   eng/publish.sh gitea <project.csproj>   needs PACKAGES_TOKEN
 #   eng/publish.sh nuget <project.csproj>   needs NUGET_API_KEY
@@ -12,7 +12,9 @@
 #   nuget  The version in the commit's tag, so nuget.org gets the same number as Gitea.
 #
 # A connector is built against the Gears.Core package already in the same feed: the latest release, or for a
-# branch build, the latest one from Gears.Core's branch of the same name if that is newer.
+# branch build, the latest one from Gears.Core's branch of the same name if that is newer. Its tests use
+# Gears.Testing, picked the same way (it comes from Gears.Framework). A failing test stops the build before
+# anything is published.
 set -euo pipefail
 shopt -s inherit_errexit   # without it, a failure inside $(...) would not stop the script
 
@@ -80,12 +82,22 @@ next_version() {
 }
 
 properties=(-p:ContinuousIntegrationBuild=true)
-available=$(versions Gears.Core)
-core=$({ releases <<<"$available"
-  $release || grep -E "^[0-9.]+-$label\.[0-9]+$" <<<"$available" || true; } | highest)
-[ -n "$core" ] || die "No Gears.Core release$($release || echo " or $label build") is in the feed yet. Publish it first, then run this again."
+latest() {
+  local available version
+  available=$(versions "$1")
+  version=$({ releases <<<"$available"
+    $release || grep -E "^[0-9.]+-$label\.[0-9]+$" <<<"$available" || true; } | highest)
+  [ -n "$version" ] || die "No $1 release$($release || echo " or $label build") is in the feed yet. Publish it first, then run this again."
+  echo "$version"
+}
+core=$(latest Gears.Core)
 echo "Building against Gears.Core $core"
 properties+=("-p:GearsCoreVersion=$core")
+if grep -qs 'Include="Gears.Testing"' "$root"/tests/*/*.csproj; then
+  testing=$(latest Gears.Testing)
+  echo "Testing with Gears.Testing $testing"
+  properties+=("-p:GearsTestingVersion=$testing")
+fi
 if [ "$target" = gitea ]; then
   # Gears.* packages come only from Gitea, and everything else only from nuget.org.
   gitea_source="<add key=\"gitea\" value=\"$source\" allowInsecureConnections=\"true\" />"
@@ -107,6 +119,10 @@ cat > "$work/nuget.config" <<XML
 XML
 # NuGet remembers a feed's versions for 30 minutes, which would hide one that was just published.
 properties+=("-p:RestoreConfigFile=$work/nuget.config" -p:RestoreNoHttpCache=true)
+
+for tests in "$root"/tests/*/*.csproj; do
+  (cd "$root" && dotnet test --project "$tests" -c Release "${properties[@]}")   # where global.json is
+done
 
 pack() {
   rm -rf "$out"
