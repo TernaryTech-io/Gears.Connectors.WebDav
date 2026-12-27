@@ -8,6 +8,8 @@
   <PropertyGroup>
     <RootNamespace>Gears.Connectors.WebDav</RootNamespace>
     <Description>The Gears WebDAV connector: folders on WebDAV servers (Nextcloud, ownCloud, Synology) as connected storage, signed in with a password or a token.</Description>
+    <!-- The tests are a project of their own, below this one. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
