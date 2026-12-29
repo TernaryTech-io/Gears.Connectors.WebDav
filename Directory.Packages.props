@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- The Gears packages local builds use. The pipelines use the latest ones (eng/publish.sh). -->
-    <GearsCoreVersion>0.2.3</GearsCoreVersion>
+    <GearsCoreVersion>0.2.5</GearsCoreVersion>
     <GearsTestingVersion>0.3.3</GearsTestingVersion>
   </PropertyGroup>
   <ItemGroup>
